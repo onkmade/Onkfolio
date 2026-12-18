@@ -6,16 +6,20 @@ import { useLocation } from "react-router"
 export default function Layout(){
     const location = useLocation();
     return (
-        <AnimatePresence>
-            <motion.div
-                key={location.pathname}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.5, ease: 'easeInOut'}}
-            >
-                <Outlet />
-            </motion.div>
-        </AnimatePresence>
+        <div
+            className="px-[10%] py-1 bg-canvas text-ink min-h-svh"
+        >
+            <AnimatePresence>
+                <motion.div
+                    key={location.pathname}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.5, ease: 'easeInOut'}}
+                >
+                    <Outlet />
+                </motion.div>
+            </AnimatePresence>
+        </div>
     )
 }

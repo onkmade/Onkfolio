@@ -1,1 +1,29 @@
 @import "tailwindcss";
+
+:root,
+[data-theme = "dark-theme"]{
+    --bg-canvas: #1b1b1b;
+    --bg-surface: #282828;
+    --text-surface: #f1f1f1;
+    --text-muted: #e3e2e2ee;
+    --font-mono: 'JetBrains Mono', monospace;
+}
+
+[data-theme = "light-theme"]{
+    --bg-canvas: #f1f1f1;
+    --bg-surface: #d1d1d1;
+    --text-surface: #1b1b1b;
+    --text-muted: #393838ee;
+    --font-mono: "Inter";
+}
+
+@theme inline{
+    --color-canvas: var(--bg-canvas);
+    --color-surface: var(--bg-surface);
+    --color-ink: var(--text-surface);
+    --color-muted-ink: var(--text-muted);
+    --font-mono: var(--font-mono);
+    --font-instrument: "Instrument Serif", serif;
+    --font-inter: "Inter";
+    --text-xm: 0.9rem;
+}
