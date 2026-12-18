@@ -1,6 +1,6 @@
 export default function Hero({ title, thatText, subTitle}){
     return(
-        <main className="flex min-h-[calc(100svh-1rem)] flex-col gap-2 flex-1 items-center justify-center pb-16">
+        <main className="flex min-h-[calc(100svh-4rem)] flex-col gap-2 flex-1 items-center justify-center pb-16">
             <span
                 className="text-5xl md:text-8xl text-center tracking-[0.035rem]"
             >
