@@ -31,28 +31,55 @@ const items = [
     { title: "Get in touch", to: "/contact", bg: "linear-gradient(150deg,#7a3b24,#e2a46f)" },
 ]
 
-function useOrbitDimensions() {
-    const [dimensions, setDimensions] = useState({ radius: 460, spread: 320 })
+const mobileItems = [
+    items[0],
+    items[4],
+    items[9],
+    items[12],
+    items[1],
+    items[5],
+    items[8],
+    items[14],
+]
 
-    useEffect(() => {
-        function updateDimensions() {
-            setDimensions({
-                radius: Math.min(window.innerWidth * 0.42, 460),
-                spread: Math.min(window.innerHeight * 0.28, 320),
-            })
-        }
+function getOrbitLayout() {
+    const isMobile = window.innerWidth < 640
+    const tileWidth = isMobile ? 112 : 144
+    const tileHeight = isMobile ? 64 : 84
 
-        updateDimensions()
-        window.addEventListener("resize", updateDimensions)
-        return () => window.removeEventListener("resize", updateDimensions)
-    }, [])
-
-    return dimensions
+    return {
+        isMobile,
+        count: isMobile ? mobileItems.length : COUNT,
+        items: isMobile ? mobileItems : items,
+        radius: isMobile
+            ? Math.max(0, Math.min(window.innerWidth * 0.32, (window.innerWidth - tileWidth * 1.15) / 2 - 8))
+            : Math.min(window.innerWidth * 0.42, 460),
+        spread: isMobile
+            ? Math.min(window.innerHeight * 0.25, 190)
+            : Math.min(window.innerHeight * 0.28, 320),
+        tileWidth,
+        tileHeight,
+        padding: isMobile ? "0.75rem" : "1.5rem",
+        fontSize: isMobile ? "1.125rem" : "1.25rem",
+    }
 }
 
-function Tile({ index, angle, radius, spread }) {
-    const item = items[index % items.length]
-    const verticalPosition = 1 - (2 * (index + 0.5)) / COUNT
+function useOrbitLayout() {
+    const [layout, setLayout] = useState(getOrbitLayout)
+
+    useEffect(() => {
+        const updateLayout = () => setLayout(getOrbitLayout())
+        window.addEventListener("resize", updateLayout)
+        return () => window.removeEventListener("resize", updateLayout)
+    }, [])
+
+    return layout
+}
+
+function Tile({ index, angle, layout }) {
+    const { count, items: orbitItems, radius, spread } = layout
+    const item = orbitItems[index % orbitItems.length]
+    const verticalPosition = 1 - (2 * (index + 0.5)) / count
     const ringRadius = Math.sqrt(1 - verticalPosition * verticalPosition)
 
     const z = useTransform(angle, value => Math.sin(index * 2.4 + value) * ringRadius)
@@ -60,7 +87,9 @@ function Tile({ index, angle, radius, spread }) {
     const scale = useTransform(z, [-1, 1], [0.75, 1.15])
     const opacity = useTransform(z, [-1, 1], [0.25, 1])
     const filter = useTransform(z, [-1, 0], ["blur(4px)", "blur(0px)"])
-    const zIndex = useTransform(z, value => Math.round(value * 100) + 100)
+    const zIndex = useTransform(z, value =>
+        layout.isMobile ? (value < 0 ? 0 : 20) : Math.round(value * 100) + 100
+    )
 
     return (
         <MotionLink
@@ -77,9 +106,10 @@ function Tile({ index, angle, radius, spread }) {
                 translate: "-50% -50%",
                 boxSizing: "border-box",
                 display: "grid",
-                width: "9rem",
-                height: "5.25rem",
-                padding: "1.5rem",
+                width: `${layout.tileWidth}px`,
+                height: `${layout.tileHeight}px`,
+                padding: layout.padding,
+                fontSize: layout.fontSize,
                 placeItems: "center",
             }}
             whileHover={{ scale: 1.2 }}
@@ -93,7 +123,7 @@ function Tile({ index, angle, radius, spread }) {
 
 export default function Grid() {
     const angle = useMotionValue(0)
-    const { radius, spread } = useOrbitDimensions()
+    const layout = useOrbitLayout()
     const prefersReducedMotion = useReducedMotion()
 
     useAnimationFrame((_, delta) => {
@@ -107,13 +137,12 @@ export default function Grid() {
             aria-label="Portfolio projects and interests"
             className="pointer-events-none absolute inset-0 overflow-hidden"
         >
-            {Array.from({ length: COUNT }, (_, index) => (
+            {Array.from({ length: layout.count }, (_, index) => (
                 <Tile
                     key={index}
                     index={index}
                     angle={angle}
-                    radius={radius}
-                    spread={spread}
+                    layout={layout}
                 />
             ))}
         </nav>
