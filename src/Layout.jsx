@@ -7,7 +7,7 @@ export default function Layout(){
     const location = useLocation();
     return (
         <div
-            className="px-4 md:px-[10%] py-1 bg-canvas text-ink min-h-svh"
+            className="px-4 md:px-[10%] py-1 bg-canvas text-ink min-h-svh scroll-smooth"
         >
             <AnimatePresence>
                 <motion.div

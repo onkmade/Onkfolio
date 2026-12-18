@@ -9,19 +9,20 @@ export default function Home(){
     ];
     
     return(
-        <div className="flex flex-1 min-h-[calc(100svh-0.5rem)] flex-col gap-1">
+        <div className="flex min-h-[calc(100svh-0.5rem)] flex-1 flex-col gap-1">
             <Header 
                 brandName={"Baka"}
                 navLists={navlinks}
             />
 
-            <Hero 
-                title={'Things I Build'}
-                thatText={'Collected'}
-                subTitle={'Full-stack developer crafting fast, thoughtful web experiences.'}
-            />
-
-            <Grid />
+            <section className="relative isolate flex min-h-[calc(100svh-6rem)] flex-1 items-center justify-center overflow-hidden">
+                <Grid />
+                <Hero
+                    title={'Things I Build'}
+                    thatText={'Collected'}
+                    subTitle={'Full-stack developer crafting fast, thoughtful web experiences.'}
+                />
+            </section>
         </div>
     )
 }
